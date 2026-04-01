@@ -1,0 +1,67 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: startupone-db
+    environment:
+      POSTGRES_DB: startupone
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d startupone"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: startupone-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 20s
+      timeout: 10s
+      retries: 10
+
+  api:
+    build:
+      context: ./src/StartupOne.Api
+      dockerfile: Dockerfile
+    container_name: startupone-api
+    depends_on:
+      db:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Default: Host=db;Port=5432;Database=startupone;Username=postgres;Password=postgres
+      Ollama__BaseUrl: http://ollama:11434
+      Ollama__Model: nomic-embed-text
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./02-frontend
+      dockerfile: Dockerfile
+    container_name: startupone-frontend
+    depends_on:
+      api:
+        condition: service_started
+    environment:
+      VITE_API_BASE: http://localhost:8080
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:
+  ollama_data:
