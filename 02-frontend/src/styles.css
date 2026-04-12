@@ -287,6 +287,65 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .history-item p, .summary-item p { margin: 10px 0 0; color: #334155; }
 .history-top { display: flex; gap: 10px; justify-content: space-between; align-items: center; }
 .pill { background: #e2e8f0; color: #0f172a; border-radius: 999px; padding: 6px 10px; font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+.privacy-note,
+.ethics-note {
+  font-size: 0.82rem;
+  line-height: 1.4;
+  padding: 12px 14px;
+  border-radius: 14px;
+}
+
+.privacy-note {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e3a8a;
+}
+
+.ethics-note {
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: #9a3412;
+}
+
+.recommendation-box {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 18px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+}
+
+.recommendation-box strong {
+  display: block;
+  margin-bottom: 8px;
+  color: #166534;
+}
+
+.recommendation-box p {
+  margin: 0;
+  color: #166534;
+}
+.theme-dark .privacy-note {
+  background: rgba(30, 64, 175, 0.18);
+  border-color: #3b82f6;
+  color: #dbeafe;
+}
+
+.theme-dark .ethics-note {
+  background: rgba(154, 52, 18, 0.18);
+  border-color: #f97316;
+  color: #ffedd5;
+}
+
+.theme-dark .recommendation-box {
+  background: rgba(22, 101, 52, 0.18);
+  border-color: #22c55e;
+}
+
+.theme-dark .recommendation-box strong,
+.theme-dark .recommendation-box p {
+  color: #dcfce7;
+}
 @media (max-width: 1100px) {
   .stats-grid, .grid-2 {
     grid-template-columns: 1fr;

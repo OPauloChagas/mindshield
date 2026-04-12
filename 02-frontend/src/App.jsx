@@ -1,780 +1,894 @@
-import { useEffect, useMemo, useState } from 'react'
+import {useEffect, useMemo, useState} from 'react'
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  PieChart, Pie, Cell, LineChart, Line, Legend
+    BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+    PieChart, Pie, Cell, LineChart, Line, Legend
 } from 'recharts'
-import { getJson, postJson } from './api'
+import {getJson, postJson} from './api'
 
 const COLORS = ['#2563eb', '#7c3aed', '#dc2626', '#ea580c', '#059669', '#0f172a']
 
 const RISK_FACTOR_LABELS = {
-  sobrecarga_trabalho: 'Sobrecarga de trabalho',
-  pressao_prazo: 'Pressão por prazo',
-  conflito_lideranca: 'Conflito com a liderança',
-  baixa_autonomia: 'Baixa autonomia',
-  comunicacao_falha: 'Falhas de comunicação',
-  assedio_indicio: 'Indícios de assédio',
-  esgotamento_emocional: 'Esgotamento emocional',
-  nao_classificado: 'Não classificado'
+    sobrecarga_trabalho: 'Sobrecarga de trabalho',
+    pressao_prazo: 'Pressão por prazo',
+    conflito_lideranca: 'Conflito com a liderança',
+    baixa_autonomia: 'Baixa autonomia',
+    comunicacao_falha: 'Falhas de comunicação',
+    assedio_indicio: 'Indícios de assédio',
+    esgotamento_emocional: 'Esgotamento emocional',
+    nao_classificado: 'Não classificado'
 }
 
-const initialSector = { name: '' }
-const initialCollaborator = { name: '', role: '', sectorId: '' }
+const initialSector = {name: ''}
+const initialCollaborator = {name: '', role: '', sectorId: ''}
 const initialCheckin = {
-  collaboratorId: '',
-  answer: ''
+    collaboratorId: '',
+    answer: ''
 }
 const QUESTION_POOL = [
-  'Como você está se sentindo hoje?',
-  'Como está sua energia nesta semana?',
-  'Como você avalia sua carga de trabalho recente?',
-  'Você sente que conseguiu manter equilíbrio entre trabalho e bem-estar?',
-  'Como está seu nível de pressão nos últimos dias?',
-  'Você percebe algum fator que impactou seu bem-estar recentemente?',
-  'Como foi sua rotina emocional nesta semana?',
-  'Hoje você se sente motivado ou desgastado?'
+    {
+        text: 'Você se sentiu sobrecarregado com suas tarefas recentemente?',
+        dimension: 'sobrecarga_trabalho',
+        pillar: 'exigencias_trabalho',
+        framework: ['NR-1', 'COPSOQ']
+    },
+    {
+        text: 'Você sente pressão constante por prazos ou metas?',
+        dimension: 'pressao_prazo',
+        pillar: 'exigencias_trabalho',
+        framework: ['NR-1', 'COPSOQ']
+    },
+    {
+        text: 'Você tem autonomia suficiente para realizar seu trabalho?',
+        dimension: 'baixa_autonomia',
+        pillar: 'autonomia_controle',
+        framework: ['NR-1', 'COPSOQ']
+    },
+    {
+        text: 'Como está sua relação com sua liderança nos últimos dias?',
+        dimension: 'conflito_lideranca',
+        pillar: 'lideranca_apoio',
+        framework: ['NR-1', 'COPSOQ']
+    },
+    {
+        text: 'A comunicação no seu time tem sido clara?',
+        dimension: 'comunicacao_falha',
+        pillar: 'comunicacao_previsibilidade',
+        framework: ['NR-1', 'COPSOQ']
+    },
+    {
+        text: 'Você se sentiu respeitado no ambiente de trabalho recentemente?',
+        dimension: 'assedio_indicio',
+        pillar: 'seguranca_psicossocial',
+        framework: ['NR-1', 'COPSOQ']
+    },
+    {
+        text: 'Como está sua energia nesta semana?',
+        dimension: 'esgotamento_emocional',
+        pillar: 'estado_emocional',
+        framework: ['NR-1', 'COPSOQ']
+    },
+    {
+        text: 'Algo no trabalho te causou estresse recentemente?',
+        dimension: 'esgotamento_emocional',
+        pillar: 'estado_emocional',
+        framework: ['NR-1', 'COPSOQ']
+    }
 ]
 
 const MOOD_OPTIONS = [
-  { emoji: '😄', label: 'Muito bem', text: 'muito bem' },
-  { emoji: '🙂', label: 'Bem', text: 'bem' },
-  { emoji: '😐', label: 'Neutro', text: 'neutro' },
-  { emoji: '🙁', label: 'Cansado', text: 'cansado' },
-  { emoji: '😣', label: 'Sobrecarregado', text: 'sobrecarregado' },
-  { emoji: '😤', label: 'Muito insatisfeito', text: 'muito insatisfeito' }
+    {emoji: '😄', label: 'Muito bem', text: 'muito bem'},
+    {emoji: '🙂', label: 'Bem', text: 'bem'},
+    {emoji: '😐', label: 'Neutro', text: 'neutro'},
+    {emoji: '🙁', label: 'Cansado', text: 'cansado'},
+    {emoji: '😣', label: 'Sobrecarregado', text: 'sobrecarregado'},
+    {emoji: '😤', label: 'Muito insatisfeito', text: 'muito insatisfeito'}
 ]
 
 function getRiskLabel(score) {
-  if (score >= 0.8) return 'Crítico'
-  if (score >= 0.55) return 'Alto'
-  if (score >= 0.25) return 'Médio'
-  return 'Baixo'
+    if (score >= 0.8) return 'Crítico'
+    if (score >= 0.55) return 'Alto'
+    if (score >= 0.25) return 'Médio'
+    return 'Baixo'
 }
 
-function getDailyQuestion() {
-  const today = new Date()
-  const start = new Date(today.getFullYear(), 0, 0)
-  const diff = today - start
-  const oneDay = 1000 * 60 * 60 * 24
-  const dayOfYear = Math.floor(diff / oneDay)
-
-  return QUESTION_POOL[dayOfYear % QUESTION_POOL.length]
+function getRandomQuestion() {
+    return QUESTION_POOL[Math.floor(Math.random() * QUESTION_POOL.length)]
 }
 
-function Card({ title, subtitle, children, className = '' }) {
-  return (
-    <section className={`card ${className}`}>
-      <div className="card-header">
-        <div>
-          <h3>{title}</h3>
-          {subtitle ? <p>{subtitle}</p> : null}
+function Card({title, subtitle, children, className = ''}) {
+    return (
+        <section className={`card ${className}`}>
+            <div className="card-header">
+                <div>
+                    <h3>{title}</h3>
+                    {subtitle ? <p>{subtitle}</p> : null}
+                </div>
+            </div>
+            {children}
+        </section>
+    )
+}
+
+function Metric({label, value, trend}) {
+    return (
+        <div className="metric">
+            <span>{label}</span>
+            <strong>{value ?? '—'}</strong>
+            {trend ? <small>{trend}</small> : null}
         </div>
-      </div>
-      {children}
-    </section>
-  )
+    )
 }
 
-function Metric({ label, value, trend }) {
-  return (
-    <div className="metric">
-      <span>{label}</span>
-      <strong>{value ?? '—'}</strong>
-      {trend ? <small>{trend}</small> : null}
-    </div>
-  )
+function JsonView({data}) {
+    if (!data) return <div className="empty-state">Nenhum dado carregado.</div>
+    return <pre className="json-view">{JSON.stringify(data, null, 2)}</pre>
 }
 
-function JsonView({ data }) {
-  if (!data) return <div className="empty-state">Nenhum dado carregado.</div>
-  return <pre className="json-view">{JSON.stringify(data, null, 2)}</pre>
-}
+function Tabs({active, onChange}) {
+    const items = [
+        ['dashboard', 'Dashboard'],
+        ['cadastros', 'Cadastros'],
+        ['checkins', 'Check-ins'],
+        ['analytics', 'Analytics'],
+        ['nr1', 'NR-1']
+    ]
 
-function Tabs({ active, onChange }) {
-  const items = [
-    ['dashboard', 'Dashboard'],
-    ['cadastros', 'Cadastros'],
-    ['checkins', 'Check-ins'],
-    ['analytics', 'Analytics'],
-    ['nr1', 'NR-1']
-  ]
-
-  return (
-    <div className="tabs">
-      {items.map(([key, label]) => (
-        <button
-          key={key}
-          className={active === key ? 'tab active' : 'tab'}
-          onClick={() => onChange(key)}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  )
+    return (
+        <div className="tabs">
+            {items.map(([key, label]) => (
+                <button
+                    key={key}
+                    className={active === key ? 'tab active' : 'tab'}
+                    onClick={() => onChange(key)}
+                >
+                    {label}
+                </button>
+            ))}
+        </div>
+    )
 }
 
 function riskToNumber(level, score) {
-  const value = String(level || '').toLowerCase()
+    const value = String(level || '').toLowerCase()
 
-  if (value.includes('crit')) return 4
-  if (value.includes('alto')) return 3
-  if (value.includes('méd') || value.includes('med')) return 2
-  if (value.includes('baix')) return 1
+    if (value.includes('crit')) return 4
+    if (value.includes('alto')) return 3
+    if (value.includes('méd') || value.includes('med')) return 2
+    if (value.includes('baix')) return 1
 
-  const numeric = Number(score || 0)
-  if (numeric >= 0.8) return 4
-  if (numeric >= 0.6) return 3
-  if (numeric >= 0.3) return 2
-  if (numeric > 0) return 1
+    const numeric = Number(score || 0)
+    if (numeric >= 0.8) return 4
+    if (numeric >= 0.6) return 3
+    if (numeric >= 0.3) return 2
+    if (numeric > 0) return 1
 
-  return 0
+    return 0
+}
+
+function getRecommendation(score) {
+    const numeric = Number(score || 0)
+
+    if (numeric >= 0.8) {
+        return 'Recomendação: faça uma pausa, reduza estímulos e considere buscar apoio com RH, liderança ou atendimento especializado.'
+    }
+
+    if (numeric >= 0.55) {
+        return 'Recomendação: tente fazer pausas curtas ao longo do dia, reorganize prioridades e evite acúmulo excessivo de tarefas.'
+    }
+
+    if (numeric >= 0.25) {
+        return 'Recomendação: mantenha o acompanhamento do seu bem-estar e preserve momentos de recuperação durante a rotina.'
+    }
+
+    return 'Recomendação: ótimo sinal. Continue mantendo hábitos saudáveis e equilíbrio na rotina.'
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState('dashboard')
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
-  const [success, setSuccess] = useState('')
+    const [activeTab, setActiveTab] = useState('dashboard')
+    const [loading, setLoading] = useState(false)
+    const [error, setError] = useState('')
+    const [success, setSuccess] = useState('')
 
-  const [sectors, setSectors] = useState([])
-  const [collaborators, setCollaborators] = useState([])
-  const [allCheckins, setAllCheckins] = useState([])
+    const [sectors, setSectors] = useState([])
+    const [collaborators, setCollaborators] = useState([])
+    const [allCheckins, setAllCheckins] = useState([])
 
-  const [sectorForm, setSectorForm] = useState(initialSector)
-  const [collaboratorForm, setCollaboratorForm] = useState(initialCollaborator)
-  const [checkinForm, setCheckinForm] = useState(initialCheckin)
+    const [sectorForm, setSectorForm] = useState(initialSector)
+    const [collaboratorForm, setCollaboratorForm] = useState(initialCollaborator)
+    const [checkinForm, setCheckinForm] = useState(initialCheckin)
 
-  const [selectedSectorId, setSelectedSectorId] = useState('')
-  const [selectedCollaboratorId, setSelectedCollaboratorId] = useState('')
-  const [riskFactor, setRiskFactor] = useState('sobrecarga')
+    const [selectedSectorId, setSelectedSectorId] = useState('')
+    const [selectedCollaboratorId, setSelectedCollaboratorId] = useState('')
+    const [riskFactor, setRiskFactor] = useState('sobrecarga')
 
-  const [lastCheckin, setLastCheckin] = useState(null)
-  const [collaboratorAnalytics, setCollaboratorAnalytics] = useState(null)
-  const [history, setHistory] = useState(null)
-  const [sectorAnalytics, setSectorAnalytics] = useState(null)
-  const [dashboard, setDashboard] = useState(null)
-  const [inventory, setInventory] = useState(null)
-  const [actionPlan, setActionPlan] = useState(null)
-  const [evidences, setEvidences] = useState(null)
+    const [lastCheckin, setLastCheckin] = useState(null)
+    const [collaboratorAnalytics, setCollaboratorAnalytics] = useState(null)
+    const [history, setHistory] = useState(null)
+    const [sectorAnalytics, setSectorAnalytics] = useState(null)
+    const [dashboard, setDashboard] = useState(null)
+    const [inventory, setInventory] = useState(null)
+    const [actionPlan, setActionPlan] = useState(null)
+    const [evidences, setEvidences] = useState(null)
+    const [lastRecommendation, setLastRecommendation] = useState('')
+    const [currentQuestion] = useState(() => getRandomQuestion())
+    const [selectedMood, setSelectedMood] = useState(null)
+    const [theme, setTheme] = useState('light')
+    const selectedSector = useMemo(
+        () => sectors.find((item) => String(item.id) === String(selectedSectorId)),
+        [sectors, selectedSectorId]
+    )
 
-  const [currentQuestion] = useState(getDailyQuestion())
-  const [selectedMood, setSelectedMood] = useState(null)
-  const [theme, setTheme] = useState('light')
-  const selectedSector = useMemo(
-    () => sectors.find((item) => String(item.id) === String(selectedSectorId)),
-    [sectors, selectedSectorId]
-  )
+    const selectedCollaborator = useMemo(
+        () => collaborators.find((item) => String(item.id) === String(selectedCollaboratorId)),
+        [collaborators, selectedCollaboratorId]
+    )
 
-  const selectedCollaborator = useMemo(
-    () => collaborators.find((item) => String(item.id) === String(selectedCollaboratorId)),
-    [collaborators, selectedCollaboratorId]
-  )
-
-  async function safeRun(fn, successMessage) {
-    try {
-      setLoading(true)
-      setError('')
-      setSuccess('')
-      await fn()
-      if (successMessage) setSuccess(successMessage)
-    } catch (err) {
-      setError(err.message || 'Erro inesperado')
-    } finally {
-      setLoading(false)
+    async function safeRun(fn, successMessage) {
+        try {
+            setLoading(true)
+            setError('')
+            setSuccess('')
+            await fn()
+            if (successMessage) setSuccess(successMessage)
+        } catch (err) {
+            setError(err.message || 'Erro inesperado')
+        } finally {
+            setLoading(false)
+        }
     }
-  }
 
-  async function loadBase(showMessage = false) {
-    await safeRun(async () => {
-      const [sectorData, collaboratorData] = await Promise.all([
-        getJson('/api/sectors'),
-        getJson('/api/collaborators')
-      ])
+    async function loadBase(showMessage = false) {
+        await safeRun(async () => {
+            const [sectorData, collaboratorData] = await Promise.all([
+                getJson('/api/sectors'),
+                getJson('/api/collaborators')
+            ])
 
-      const sectorsArray = Array.isArray(sectorData) ? sectorData : []
-      const collaboratorsArray = Array.isArray(collaboratorData) ? collaboratorData : []
+            const sectorsArray = Array.isArray(sectorData) ? sectorData : []
+            const collaboratorsArray = Array.isArray(collaboratorData) ? collaboratorData : []
 
-      setSectors(sectorsArray)
-      setCollaborators(collaboratorsArray)
+            setSectors(sectorsArray)
+            setCollaborators(collaboratorsArray)
 
-      if (!selectedSectorId && sectorsArray[0]?.id) {
-        setSelectedSectorId(String(sectorsArray[0].id))
-      }
+            if (!selectedSectorId && sectorsArray[0]?.id) {
+                setSelectedSectorId(String(sectorsArray[0].id))
+            }
 
-      if (!selectedCollaboratorId && collaboratorsArray[0]?.id) {
-        setSelectedCollaboratorId(String(collaboratorsArray[0].id))
-      }
+            if (!selectedCollaboratorId && collaboratorsArray[0]?.id) {
+                setSelectedCollaboratorId(String(collaboratorsArray[0].id))
+            }
 
-      const histories = await Promise.all(
-        collaboratorsArray.map(async (collaborator) => {
-          try {
-            const items = await getJson(`/api/checkins/collaborators/${collaborator.id}`)
-            return Array.isArray(items)
-              ? items.map((x) => ({
-                  ...x,
-                  collaborator,
-                  collaboratorId: x.collaboratorId ?? collaborator.id
-                }))
-              : []
-          } catch {
-            return []
-          }
+            const histories = await Promise.all(
+                collaboratorsArray.map(async (collaborator) => {
+                    try {
+                        const items = await getJson(`/api/checkins/collaborators/${collaborator.id}`)
+                        return Array.isArray(items)
+                            ? items.map((x) => ({
+                                ...x,
+                                collaborator,
+                                collaboratorId: x.collaboratorId ?? collaborator.id
+                            }))
+                            : []
+                    } catch {
+                        return []
+                    }
+                })
+            )
+
+            setAllCheckins(histories.flat())
+        }, showMessage ? 'Dados atualizados.' : '')
+    }
+
+    useEffect(() => {
+        loadBase()
+    }, [])
+
+    async function createSector(e) {
+        e.preventDefault()
+        await safeRun(async () => {
+            await postJson('/api/sectors', sectorForm)
+            setSectorForm(initialSector)
+            await loadBase()
+        }, 'Setor criado com sucesso.')
+    }
+
+    async function createCollaborator(e) {
+        e.preventDefault()
+        await safeRun(async () => {
+            await postJson('/api/collaborators', {
+                ...collaboratorForm,
+                sectorId: Number(collaboratorForm.sectorId)
+            })
+            setCollaboratorForm(initialCollaborator)
+            await loadBase()
+        }, 'Colaborador criado com sucesso.')
+    }
+
+    async function createCheckin(e) {
+        e.preventDefault()
+
+        await safeRun(async () => {
+            const textAnswer = checkinForm.answer?.trim()
+            const emojiAnswer = selectedMood ? `Check-in por emoji: ${selectedMood.text}` : ''
+
+            let finalAnswer = ''
+
+            if (emojiAnswer && textAnswer) {
+                finalAnswer = `${emojiAnswer}. Complemento: ${textAnswer}`
+            } else if (emojiAnswer) {
+                finalAnswer = emojiAnswer
+            } else {
+                finalAnswer = textAnswer
+            }
+
+            if (!finalAnswer) {
+                throw new Error('Selecione um emoji ou escreva uma resposta.')
+            }
+
+            const result = await postJson('/api/checkins', {
+                collaboratorId: Number(checkinForm.collaboratorId),
+                question: currentQuestion?.text,
+                answer: finalAnswer
+            })
+
+            setLastCheckin(result)
+            setLastRecommendation(getRecommendation(result?.riskScore))
+            setCheckinForm(initialCheckin)
+            setSelectedMood(null)
+            await loadBase()
+        }, 'Check-in enviado com sucesso.')
+    }
+
+    async function loadCollaboratorData() {
+        if (!selectedCollaboratorId) return
+
+        await safeRun(async () => {
+            const [analytics, checkins] = await Promise.all([
+                getJson(`/api/analytics/collaborators/${selectedCollaboratorId}`),
+                getJson(`/api/checkins/collaborators/${selectedCollaboratorId}`)
+            ])
+
+            setCollaboratorAnalytics(analytics)
+            setHistory(checkins)
+        }, 'Analytics do colaborador carregado.')
+    }
+
+    async function loadSectorData() {
+        if (!selectedSectorId) return
+
+        await safeRun(async () => {
+            const [analytics, dashboardData, inventoryData] = await Promise.all([
+                getJson(`/api/analytics/sectors/${selectedSectorId}`),
+                getJson(`/api/nr1/sectors/${selectedSectorId}/dashboard`),
+                getJson(`/api/nr1/sectors/${selectedSectorId}/inventory`)
+            ])
+
+            setSectorAnalytics(analytics)
+            setDashboard(dashboardData)
+            setInventory(inventoryData)
+        }, 'Dados do setor carregados.')
+    }
+
+    async function generateActionPlan() {
+        if (!selectedSectorId) return
+
+        await safeRun(async () => {
+            const result = await postJson(`/api/nr1/sectors/${selectedSectorId}/action-plan`)
+            setActionPlan(result)
+        }, 'Plano de ação gerado.')
+    }
+
+    async function loadEvidences() {
+        if (!selectedSectorId) return
+
+        await safeRun(async () => {
+            const result = await getJson(
+                `/api/nr1/sectors/${selectedSectorId}/evidences?riskFactor=${encodeURIComponent(riskFactor)}`
+            )
+            setEvidences(result)
+        }, 'Evidências carregadas.')
+    }
+
+    const sectorChartData = useMemo(() => {
+        return sectors.map((sector) => {
+            const sectorCollaborators = collaborators.filter(
+                (c) => Number(c.sectorId) === Number(sector.id)
+            )
+
+            const ids = new Set(
+                sectorCollaborators.map((c) => Number(c.id))
+            )
+
+            const sectorCheckins = allCheckins.filter((item) => {
+                const collaboratorId =
+                    item.collaboratorId ??
+                    item.collaborator?.id ??
+                    item.collaborator?.Id
+
+                return ids.has(Number(collaboratorId))
+            })
+
+            const avgScore = sectorCheckins.length
+                ? sectorCheckins.reduce(
+                (acc, item) => acc + Number(item.riskScore || 0),
+                0
+            ) / sectorCheckins.length
+                : 0
+
+            return {
+                name: sector.name,
+                colaboradores: sectorCollaborators.length,
+                checkins: sectorCheckins.length,
+                riscoMedioPct: Number((avgScore * 100).toFixed(1))
+            }
         })
-      )
+    }, [sectors, collaborators, allCheckins])
 
-      setAllCheckins(histories.flat())
-    }, showMessage ? 'Dados atualizados.' : '')
-  }
+    const riskFactorData = useMemo(() => {
+        const counts = {}
 
-  useEffect(() => {
-    loadBase()
-  }, [])
+        allCheckins.forEach((item) => {
+            const rawFactor = item.dominantRiskFactor || 'nao_classificado'
+            const factor = RISK_FACTOR_LABELS[rawFactor] || rawFactor
+            counts[factor] = (counts[factor] || 0) + 1
+        })
 
-  async function createSector(e) {
-    e.preventDefault()
-    await safeRun(async () => {
-      await postJson('/api/sectors', sectorForm)
-      setSectorForm(initialSector)
-      await loadBase()
-    }, 'Setor criado com sucesso.')
-  }
+        return Object.entries(counts).map(([name, value]) => ({name, value}))
+    }, [allCheckins])
 
-  async function createCollaborator(e) {
-    e.preventDefault()
-    await safeRun(async () => {
-      await postJson('/api/collaborators', {
-        ...collaboratorForm,
-        sectorId: Number(collaboratorForm.sectorId)
-      })
-      setCollaboratorForm(initialCollaborator)
-      await loadBase()
-    }, 'Colaborador criado com sucesso.')
-  }
+    const trendData = useMemo(() => {
+        const counts = {}
 
-  async function createCheckin(e) {
-  e.preventDefault()
+        allCheckins.forEach((item) => {
+            const date = item.createdAt ? new Date(item.createdAt) : new Date()
+            const key = `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}`
+            counts[key] = (counts[key] || 0) + 1
+        })
 
-  await safeRun(async () => {
-    const textAnswer = checkinForm.answer?.trim()
-    const emojiAnswer = selectedMood ? `Check-in por emoji: ${selectedMood.text}` : ''
+        return Object.entries(counts)
+            .map(([date, total]) => ({date, total}))
+            .sort((a, b) => {
+                const [da, ma] = a.date.split('/').map(Number)
+                const [db, mb] = b.date.split('/').map(Number)
+                return ma === mb ? da - db : ma - mb
+            })
+            .slice(-12)
+    }, [allCheckins])
 
-    let finalAnswer = ''
+    const highRiskCount = useMemo(
+        () => allCheckins.filter((item) => riskToNumber(item.riskLevel, item.riskScore) >= 3).length,
+        [allCheckins]
+    )
 
-    if (emojiAnswer && textAnswer) {
-      finalAnswer = `${emojiAnswer}. Complemento: ${textAnswer}`
-    } else if (emojiAnswer) {
-      finalAnswer = emojiAnswer
-    } else {
-      finalAnswer = textAnswer
-    }
+    const globalAvgRisk = useMemo(() => {
+        if (!allCheckins.length) return '0.00'
 
-    if (!finalAnswer) {
-      throw new Error('Selecione um emoji ou escreva uma resposta.')
-    }
-
-    const result = await postJson('/api/checkins', {
-      collaboratorId: Number(checkinForm.collaboratorId),
-      question: currentQuestion,
-      answer: finalAnswer
-    })
-
-    setLastCheckin(result)
-    setCheckinForm(initialCheckin)
-    setSelectedMood(null)
-    await loadBase()
-  }, 'Check-in enviado com sucesso.')
-}
-
-  async function loadCollaboratorData() {
-    if (!selectedCollaboratorId) return
-
-    await safeRun(async () => {
-      const [analytics, checkins] = await Promise.all([
-        getJson(`/api/analytics/collaborators/${selectedCollaboratorId}`),
-        getJson(`/api/checkins/collaborators/${selectedCollaboratorId}`)
-      ])
-
-      setCollaboratorAnalytics(analytics)
-      setHistory(checkins)
-    }, 'Analytics do colaborador carregado.')
-  }
-
-  async function loadSectorData() {
-    if (!selectedSectorId) return
-
-    await safeRun(async () => {
-      const [analytics, dashboardData, inventoryData] = await Promise.all([
-        getJson(`/api/analytics/sectors/${selectedSectorId}`),
-        getJson(`/api/nr1/sectors/${selectedSectorId}/dashboard`),
-        getJson(`/api/nr1/sectors/${selectedSectorId}/inventory`)
-      ])
-
-      setSectorAnalytics(analytics)
-      setDashboard(dashboardData)
-      setInventory(inventoryData)
-    }, 'Dados do setor carregados.')
-  }
-
-  async function generateActionPlan() {
-    if (!selectedSectorId) return
-
-    await safeRun(async () => {
-      const result = await postJson(`/api/nr1/sectors/${selectedSectorId}/action-plan`)
-      setActionPlan(result)
-    }, 'Plano de ação gerado.')
-  }
-
-  async function loadEvidences() {
-    if (!selectedSectorId) return
-
-    await safeRun(async () => {
-      const result = await getJson(
-        `/api/nr1/sectors/${selectedSectorId}/evidences?riskFactor=${encodeURIComponent(riskFactor)}`
-      )
-      setEvidences(result)
-    }, 'Evidências carregadas.')
-  }
-
-  const sectorChartData = useMemo(() => {
-    return sectors.map((sector) => {
-      const sectorCollaborators = collaborators.filter(
-        (c) => Number(c.sectorId) === Number(sector.id)
-      )
-
-      const ids = new Set(
-        sectorCollaborators.map((c) => Number(c.id))
-      )
-
-      const sectorCheckins = allCheckins.filter((item) => {
-        const collaboratorId =
-          item.collaboratorId ??
-          item.collaborator?.id ??
-          item.collaborator?.Id
-
-        return ids.has(Number(collaboratorId))
-      })
-
-      const avgScore = sectorCheckins.length
-        ? sectorCheckins.reduce(
-            (acc, item) => acc + Number(item.riskScore || 0),
-            0
-          ) / sectorCheckins.length
-        : 0
-
-      return {
-        name: sector.name,
-        colaboradores: sectorCollaborators.length,
-        checkins: sectorCheckins.length,
-        riscoMedioPct: Number((avgScore * 100).toFixed(1))
-      }
-    })
-  }, [sectors, collaborators, allCheckins])
-
-  const riskFactorData = useMemo(() => {
-    const counts = {}
-
-    allCheckins.forEach((item) => {
-      const rawFactor = item.dominantRiskFactor || 'nao_classificado'
-      const factor = RISK_FACTOR_LABELS[rawFactor] || rawFactor
-      counts[factor] = (counts[factor] || 0) + 1
-    })
-
-    return Object.entries(counts).map(([name, value]) => ({ name, value }))
-  }, [allCheckins])
-
-  const trendData = useMemo(() => {
-    const counts = {}
-
-    allCheckins.forEach((item) => {
-      const date = item.createdAt ? new Date(item.createdAt) : new Date()
-      const key = `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}`
-      counts[key] = (counts[key] || 0) + 1
-    })
-
-    return Object.entries(counts)
-      .map(([date, total]) => ({ date, total }))
-      .sort((a, b) => {
-        const [da, ma] = a.date.split('/').map(Number)
-        const [db, mb] = b.date.split('/').map(Number)
-        return ma === mb ? da - db : ma - mb
-      })
-      .slice(-12)
-  }, [allCheckins])
-
-  const highRiskCount = useMemo(
-    () => allCheckins.filter((item) => riskToNumber(item.riskLevel, item.riskScore) >= 3).length,
-    [allCheckins]
-  )
-
-  const globalAvgRisk = useMemo(() => {
-    if (!allCheckins.length) return '0.00'
+        return (
+            allCheckins.reduce((acc, item) => acc + Number(item.riskScore || 0), 0) / allCheckins.length
+        ).toFixed(2)
+    }, [allCheckins])
 
     return (
-      allCheckins.reduce((acc, item) => acc + Number(item.riskScore || 0), 0) / allCheckins.length
-    ).toFixed(2)
-  }, [allCheckins])
-
-  return (
-    <div className={`page theme-${theme}`}>
-      <header className="hero-pro">
-  <div className="hero-left">
-    <div className="hero-badge">
-      Startup One • MindShield • NR-1 Compliance
-    </div>
-
-    <h1>
-      Gestão inteligente de risco psicossocial
-    </h1>
-
-    <p className="hero-sub">
-      Transforme percepções subjetivas em indicadores mensuráveis,
-      antecipando riscos e garantindo conformidade com a NR-1.
-    </p>
-
-    <div className="hero-highlights">
-      <span>✔ IA explicável (XAI)</span>
-      <span>✔ Monitoramento contínuo</span>
-      <span>✔ Ação preventiva</span>
-    </div>
-  </div>
-
-  <div className="hero-right">
-  <div className="hero-status">
-    <span className="status-dot"></span>
-    Sistema ativo
-  </div>
-
-  <div className="theme-toggle">
-    <button
-      type="button"
-      className={theme === 'light' ? 'theme-btn active' : 'theme-btn'}
-      onClick={() => setTheme('light')}
-    >
-      Claro
-    </button>
-    <button
-      type="button"
-      className={theme === 'dark' ? 'theme-btn active' : 'theme-btn'}
-      onClick={() => setTheme('dark')}
-    >
-      Escuro
-    </button>
-  </div>
-
-  <button
-    className="primary hero-button"
-    onClick={() => loadBase(true)}
-    disabled={loading}
-  >
-    {loading ? 'Atualizando...' : 'Atualizar dados'}
-  </button>
-</div>
-</header>
-
-      {error ? <div className="banner error">{error}</div> : null}
-      {success ? <div className="banner success">{success}</div> : null}
-
-      <section className="stats-grid">
-        <Metric
-          label="Risco médio da empresa"
-          value={`${(globalAvgRisk * 100).toFixed(0)}%`}
-          trend={`nível ${getRiskLabel(globalAvgRisk)}`}
-        />
-        <Metric label="Check-ins registrados" value={allCheckins.length} trend="dados históricos do MVP" />
-        <Metric label="Casos alto risco" value={highRiskCount} trend="indicadores para priorização" />
-        <Metric label="Setores monitorados" value={sectors.length} trend="base organizacional atual" />
-      </section>
-
-      <Tabs active={activeTab} onChange={setActiveTab} />
-
-      {activeTab === 'dashboard' && (
-        <>
-          <section className="grid-2">
-            <Card title="Risco médio por setor" subtitle="Comparativo visual para apresentação." className="chart-card">
-              <div className="chart-wrap">
-                <ResponsiveContainer width="100%" height={320}>
-                  <BarChart data={sectorChartData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="name" />
-                    <YAxis yAxisId="left" domain={[0, 100]} />
-                    <YAxis yAxisId="right" orientation="right" allowDecimals={false} />
-                    <Tooltip />
-                    <Legend />
-                    <Bar yAxisId="left" dataKey="riscoMedioPct" name="Risco médio (%)" fill="#2563eb" radius={[8, 8, 0, 0]} />
-                    <Bar yAxisId="right" dataKey="checkins" name="Check-ins" fill="#7c3aed" radius={[8, 8, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </Card>
-
-            <Card title="Distribuição por fator de risco" subtitle="Leitura executiva do perfil de risco." className="chart-card">
-              <div className="chart-wrap">
-                <ResponsiveContainer width="100%" height={320}>
-                  <PieChart>
-                    <Pie
-                      data={riskFactorData}
-                      dataKey="value"
-                      nameKey="name"
-                      outerRadius={110}
-                      innerRadius={58}
-                      paddingAngle={4}
-                    >
-                      {riskFactorData.map((entry, index) => (
-                        <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
-                      ))}
-                    </Pie>
-                    <Tooltip />
-                    <Legend />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-            </Card>
-          </section>
-
-          <section className="grid-2">
-            <Card title="Evolução de check-ins no período" subtitle="Tendência dos registros recentes." className="chart-card">
-              <div className="chart-wrap">
-                <ResponsiveContainer width="100%" height={280}>
-                  <LineChart data={trendData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="date" />
-                    <YAxis allowDecimals={false} />
-                    <Tooltip />
-                    <Line type="monotone" dataKey="total" stroke="#dc2626" strokeWidth={3} />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            </Card>
-
-            <Card title="Resumo executivo" subtitle="Mensagem que vende o produto para empresa e investidor.">
-              <div className="summary-list">
-                <div className="summary-item">
-                  <strong>Compliance</strong>
-                  <p>Transforma relatos subjetivos em indicadores acionáveis para suporte à NR-1.</p>
-                </div>
-                <div className="summary-item">
-                  <strong>Prevenção</strong>
-                  <p>Ajuda a identificar concentração de risco antes do problema virar passivo.</p>
-                </div>
-                <div className="summary-item">
-                  <strong>Escala</strong>
-                  <p>Permite acompanhar múltiplos setores com IA local e banco vetorial.</p>
-                </div>
-              </div>
-            </Card>
-          </section>
-        </>
-      )}
-
-      {activeTab === 'cadastros' && (
-        <section className="grid-2">
-          <Card title="Cadastrar setor" subtitle="Crie a estrutura organizacional da demonstração.">
-            <form className="stack" onSubmit={createSector}>
-              <label>
-                Nome do setor
-                <input value={sectorForm.name} onChange={(e) => setSectorForm({ name: e.target.value })} placeholder="Financeiro" />
-              </label>
-              <button className="primary" disabled={!sectorForm.name || loading}>Salvar setor</button>
-            </form>
-            <JsonView data={sectors} />
-          </Card>
-
-          <Card title="Cadastrar colaborador" subtitle="Associe colaboradores aos setores da empresa.">
-            <form className="stack" onSubmit={createCollaborator}>
-              <label>
-                Nome
-                <input value={collaboratorForm.name} onChange={(e) => setCollaboratorForm((s) => ({ ...s, name: e.target.value }))} placeholder="João Silva" />
-              </label>
-              <label>
-                Cargo
-                <input value={collaboratorForm.role} onChange={(e) => setCollaboratorForm((s) => ({ ...s, role: e.target.value }))} placeholder="Analista Financeiro" />
-              </label>
-              <label>
-                Setor
-                <select value={collaboratorForm.sectorId} onChange={(e) => setCollaboratorForm((s) => ({ ...s, sectorId: e.target.value }))}>
-                  <option value="">Selecione</option>
-                  {sectors.map((sector) => (
-                    <option key={sector.id} value={sector.id}>
-                      {sector.id} • {sector.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button className="primary" disabled={!collaboratorForm.name || !collaboratorForm.sectorId || loading}>
-                Salvar colaborador
-              </button>
-            </form>
-            <JsonView data={collaborators} />
-          </Card>
-        </section>
-      )}
-
-      {activeTab === 'checkins' && (
-        <section className="grid-1">
-          <Card title="Registrar check-in emocional" subtitle="Resposta rápida por emoji ou texto livre.">
-  <form className="stack" onSubmit={createCheckin}>
-    <label>
-      Colaborador
-      <select
-        value={checkinForm.collaboratorId}
-        onChange={(e) =>
-          setCheckinForm((s) => ({ ...s, collaboratorId: e.target.value }))
-        }
-      >
-        <option value="">Selecione</option>
-        {collaborators.map((collaborator) => (
-          <option key={collaborator.id} value={collaborator.id}>
-            {collaborator.id} • {collaborator.name}
-          </option>
-        ))}
-      </select>
-    </label>
-
-    <div className="question-box">
-  <span className="question-label">Pergunta do dia</span>
-  <strong>{currentQuestion}</strong>
-</div>
-
-    <div className="mood-selector">
-      {MOOD_OPTIONS.map((mood) => (
-        <button
-          key={mood.label}
-          type="button"
-          className={selectedMood?.label === mood.label ? 'mood active' : 'mood'}
-          onClick={() => setSelectedMood(mood)}
-        >
-          <span className="mood-emoji">{mood.emoji}</span>
-          <small>{mood.label}</small>
-        </button>
-      ))}
-    </div>
-
-    <label>
-      Complemento opcional
-      <textarea
-        value={checkinForm.answer}
-        onChange={(e) => setCheckinForm((s) => ({ ...s, answer: e.target.value }))}
-        placeholder="Se quiser, descreva melhor como está se sentindo..."
-      />
-    </label>
-
-    <button
-      className="primary"
-      disabled={!checkinForm.collaboratorId || loading}
-    >
-      Enviar check-in
-    </button>
-  </form>
-</Card>
-        </section>
-      )}
-
-      {activeTab === 'analytics' && (
-        <section className="grid-2">
-          <Card title="Analytics por colaborador" subtitle="Visão individual com histórico e consolidação.">
-            <div className="stack">
-              <label>
-                Colaborador
-                <select value={selectedCollaboratorId} onChange={(e) => setSelectedCollaboratorId(e.target.value)}>
-                  <option value="">Selecione</option>
-                  {collaborators.map((collaborator) => (
-                    <option key={collaborator.id} value={collaborator.id}>
-                      {collaborator.id} • {collaborator.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button className="primary" onClick={loadCollaboratorData} disabled={!selectedCollaboratorId || loading}>
-                Carregar analytics
-              </button>
-            </div>
-
-            <div className="stats-grid inner">
-              <Metric label="Colaborador" value={selectedCollaborator?.name} />
-              <Metric label="Setor" value={collaboratorAnalytics?.sector} />
-              <Metric label="Risco" value={collaboratorAnalytics?.avgRiskScore} />
-              <Metric label="Total check-ins" value={collaboratorAnalytics?.totalCheckIns ?? collaboratorAnalytics?.totalCheckins} />
-            </div>
-
-            <JsonView data={collaboratorAnalytics} />
-          </Card>
-
-          <Card title="Histórico do colaborador" subtitle="Linha do tempo útil para apresentação.">
-            {Array.isArray(history) && history.length > 0 ? (
-              <div className="history-list">
-                {history.map((item, index) => (
-                  <article key={index} className="history-item">
-                    <div className="history-top">
-                      <strong>{item.question || 'Pergunta não informada'}</strong>
-                      <span className="pill">{item.riskLevel || 'Sem nível'}</span>
+        <div className={`page theme-${theme}`}>
+            <header className="hero-pro">
+                <div className="hero-left">
+                    <div className="hero-badge">
+                        Startup One • MindShield • NR-1 Compliance
                     </div>
-                    <p>{item.answer}</p>
-                    <small>Fator dominante: {RISK_FACTOR_LABELS[item.dominantRiskFactor] || item.dominantRiskFactor || 'N/A'}</small>
-                  </article>
-                ))}
-              </div>
-            ) : (
-              <div className="empty-state">Carregue os analytics do colaborador para exibir o histórico.</div>
+
+                    <h1>
+                        Gestão inteligente de risco psicossocial
+                    </h1>
+
+                    <p className="hero-sub">
+                        Transforme percepções subjetivas em indicadores mensuráveis,
+                        antecipando riscos e garantindo conformidade com a NR-1.
+                    </p>
+
+                    <div className="hero-highlights">
+                        <span>✔ IA explicável (XAI)</span>
+                        <span>✔ Monitoramento contínuo</span>
+                        <span>✔ Ação preventiva</span>
+                    </div>
+                </div>
+
+                <div className="hero-right">
+                    <div className="hero-status">
+                        <span className="status-dot"></span>
+                        Sistema ativo
+                    </div>
+
+                    <div className="theme-toggle">
+                        <button
+                            type="button"
+                            className={theme === 'light' ? 'theme-btn active' : 'theme-btn'}
+                            onClick={() => setTheme('light')}
+                        >
+                            Claro
+                        </button>
+                        <button
+                            type="button"
+                            className={theme === 'dark' ? 'theme-btn active' : 'theme-btn'}
+                            onClick={() => setTheme('dark')}
+                        >
+                            Escuro
+                        </button>
+                    </div>
+
+                    <button
+                        className="primary hero-button"
+                        onClick={() => loadBase(true)}
+                        disabled={loading}
+                    >
+                        {loading ? 'Atualizando...' : 'Atualizar dados'}
+                    </button>
+                </div>
+            </header>
+
+            {error ? <div className="banner error">{error}</div> : null}
+            {success ? <div className="banner success">{success}</div> : null}
+
+            <section className="stats-grid">
+                <Metric
+                    label="Risco médio da empresa"
+                    value={`${(globalAvgRisk * 100).toFixed(0)}%`}
+                    trend={`nível ${getRiskLabel(globalAvgRisk)}`}
+                />
+                <Metric label="Check-ins registrados" value={allCheckins.length} trend="dados históricos do MVP"/>
+                <Metric label="Casos alto risco" value={highRiskCount} trend="indicadores para priorização"/>
+                <Metric label="Setores monitorados" value={sectors.length} trend="base organizacional atual"/>
+            </section>
+
+            <Tabs active={activeTab} onChange={setActiveTab}/>
+
+            {activeTab === 'dashboard' && (
+                <>
+                    <section className="grid-2">
+                        <Card title="Risco médio por setor" subtitle="Comparativo visual para apresentação."
+                              className="chart-card">
+                            <div className="chart-wrap">
+                                <ResponsiveContainer width="100%" height={320}>
+                                    <BarChart data={sectorChartData}>
+                                        <CartesianGrid strokeDasharray="3 3"/>
+                                        <XAxis dataKey="name"/>
+                                        <YAxis yAxisId="left" domain={[0, 100]}/>
+                                        <YAxis yAxisId="right" orientation="right" allowDecimals={false}/>
+                                        <Tooltip/>
+                                        <Legend/>
+                                        <Bar yAxisId="left" dataKey="riscoMedioPct" name="Risco médio (%)"
+                                             fill="#2563eb" radius={[8, 8, 0, 0]}/>
+                                        <Bar yAxisId="right" dataKey="checkins" name="Check-ins" fill="#7c3aed"
+                                             radius={[8, 8, 0, 0]}/>
+                                    </BarChart>
+                                </ResponsiveContainer>
+                            </div>
+                        </Card>
+
+                        <Card title="Distribuição por fator de risco" subtitle="Leitura executiva do perfil de risco."
+                              className="chart-card">
+                            <div className="chart-wrap">
+                                <ResponsiveContainer width="100%" height={320}>
+                                    <PieChart>
+                                        <Pie
+                                            data={riskFactorData}
+                                            dataKey="value"
+                                            nameKey="name"
+                                            outerRadius={110}
+                                            innerRadius={58}
+                                            paddingAngle={4}
+                                        >
+                                            {riskFactorData.map((entry, index) => (
+                                                <Cell key={entry.name} fill={COLORS[index % COLORS.length]}/>
+                                            ))}
+                                        </Pie>
+                                        <Tooltip/>
+                                        <Legend/>
+                                    </PieChart>
+                                </ResponsiveContainer>
+                            </div>
+                        </Card>
+                    </section>
+
+                    <section className="grid-2">
+                        <Card title="Evolução de check-ins no período" subtitle="Tendência dos registros recentes."
+                              className="chart-card">
+                            <div className="chart-wrap">
+                                <ResponsiveContainer width="100%" height={280}>
+                                    <LineChart data={trendData}>
+                                        <CartesianGrid strokeDasharray="3 3"/>
+                                        <XAxis dataKey="date"/>
+                                        <YAxis allowDecimals={false}/>
+                                        <Tooltip/>
+                                        <Line type="monotone" dataKey="total" stroke="#dc2626" strokeWidth={3}/>
+                                    </LineChart>
+                                </ResponsiveContainer>
+                            </div>
+                        </Card>
+
+                        <Card title="Resumo executivo"
+                              subtitle="Mensagem que vende o produto para empresa e investidor.">
+                            <div className="summary-list">
+                                <div className="summary-item">
+                                    <strong>Compliance</strong>
+                                    <p>Transforma relatos subjetivos em indicadores acionáveis para suporte à NR-1.</p>
+                                </div>
+                                <div className="summary-item">
+                                    <strong>Prevenção</strong>
+                                    <p>Ajuda a identificar concentração de risco antes do problema virar passivo.</p>
+                                </div>
+                                <div className="summary-item">
+                                    <strong>Escala</strong>
+                                    <p>Permite acompanhar múltiplos setores com IA local e banco vetorial.</p>
+                                </div>
+                            </div>
+                        </Card>
+                    </section>
+                </>
             )}
-          </Card>
-        </section>
-      )}
 
-      {activeTab === 'nr1' && (
-        <section className="grid-2">
-          <Card title="Painel NR-1 por setor" subtitle="Conecta risco psicossocial à visão executiva e de compliance.">
-            <div className="stack">
-              <label>
-                Setor
-                <select value={selectedSectorId} onChange={(e) => setSelectedSectorId(e.target.value)}>
-                  <option value="">Selecione</option>
-                  {sectors.map((sector) => (
-                    <option key={sector.id} value={sector.id}>
-                      {sector.id} • {sector.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+            {activeTab === 'cadastros' && (
+                <section className="grid-2">
+                    <Card title="Cadastrar setor" subtitle="Crie a estrutura organizacional da demonstração.">
+                        <form className="stack" onSubmit={createSector}>
+                            <label>
+                                Nome do setor
+                                <input value={sectorForm.name} onChange={(e) => setSectorForm({name: e.target.value})}
+                                       placeholder="Financeiro"/>
+                            </label>
+                            <button className="primary" disabled={!sectorForm.name || loading}>Salvar setor</button>
+                        </form>
+                        <JsonView data={sectors}/>
+                    </Card>
 
-              <div className="button-row">
-                <button className="primary" onClick={loadSectorData} disabled={!selectedSectorId || loading}>
-                  Carregar dashboard
-                </button>
-                <button className="secondary" onClick={generateActionPlan} disabled={!selectedSectorId || loading}>
-                  Gerar plano de ação
-                </button>
-              </div>
+                    <Card title="Cadastrar colaborador" subtitle="Associe colaboradores aos setores da empresa.">
+                        <form className="stack" onSubmit={createCollaborator}>
+                            <label>
+                                Nome
+                                <input value={collaboratorForm.name}
+                                       onChange={(e) => setCollaboratorForm((s) => ({...s, name: e.target.value}))}
+                                       placeholder="João Silva"/>
+                            </label>
+                            <label>
+                                Cargo
+                                <input value={collaboratorForm.role}
+                                       onChange={(e) => setCollaboratorForm((s) => ({...s, role: e.target.value}))}
+                                       placeholder="Analista Financeiro"/>
+                            </label>
+                            <label>
+                                Setor
+                                <select value={collaboratorForm.sectorId} onChange={(e) => setCollaboratorForm((s) => ({
+                                    ...s,
+                                    sectorId: e.target.value
+                                }))}>
+                                    <option value="">Selecione</option>
+                                    {sectors.map((sector) => (
+                                        <option key={sector.id} value={sector.id}>
+                                            {sector.id} • {sector.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+                            <button className="primary"
+                                    disabled={!collaboratorForm.name || !collaboratorForm.sectorId || loading}>
+                                Salvar colaborador
+                            </button>
+                        </form>
+                        <JsonView data={collaborators}/>
+                    </Card>
+                </section>
+            )}
 
-              <div className="button-row">
-                <input value={riskFactor} onChange={(e) => setRiskFactor(e.target.value)} placeholder="sobrecarga" />
-                <button className="secondary" onClick={loadEvidences} disabled={!selectedSectorId || loading}>
-                  Buscar evidências
-                </button>
-              </div>
-            </div>
+            {activeTab === 'checkins' && (
+                <section className="grid-2">
+                    <Card title="Registrar check-in emocional" subtitle="Resposta rápida por emoji ou texto livre.">
+                        <form className="stack" onSubmit={createCheckin}>
+                            <label>
+                                Colaborador
+                                <select
+                                    value={checkinForm.collaboratorId}
+                                    onChange={(e) =>
+                                        setCheckinForm((s) => ({ ...s, collaboratorId: e.target.value }))
+                                    }
+                                >
+                                    <option value="">Selecione</option>
+                                    {collaborators.map((collaborator) => (
+                                        <option key={collaborator.id} value={collaborator.id}>
+                                            {collaborator.id} • {collaborator.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
 
-            <div className="stats-grid inner">
-              <Metric label="Setor" value={selectedSector?.name || dashboard?.sector || dashboard?.sectorName} />
-              <Metric label="Risco médio" value={sectorAnalytics?.avgRiskScore} />
-              <Metric label="Check-ins" value={sectorAnalytics?.totalCheckIns} />
-              <Metric label="Alta criticidade" value={sectorAnalytics?.highRiskCount} />
-            </div>
-          </Card>
+                            <div className="question-box">
+                                <span className="question-label">Pergunta do dia</span>
+                                <strong>{currentQuestion?.text}</strong>
+                            </div>
 
-          <Card title="Dashboard NR-1" subtitle="Visão consolidada para gestão e auditoria.">
-            <JsonView data={dashboard} />
-          </Card>
+                            <div className="privacy-note">
+                                🔒 Suas respostas são tratadas com foco em privacidade e utilizadas para identificar padrões agregados de risco psicossocial.
+                            </div>
 
-          <Card title="Inventário preliminar" subtitle="Base para gestão de riscos ocupacionais.">
-            <JsonView data={inventory} />
-          </Card>
+                            <div className="mood-selector">
+                                {MOOD_OPTIONS.map((mood) => (
+                                    <button
+                                        key={mood.label}
+                                        type="button"
+                                        className={selectedMood?.label === mood.label ? 'mood active' : 'mood'}
+                                        onClick={() => setSelectedMood(mood)}
+                                    >
+                                        <span className="mood-emoji">{mood.emoji}</span>
+                                        <small>{mood.label}</small>
+                                    </button>
+                                ))}
+                            </div>
 
-          <Card title="Plano de ação e evidências" subtitle="Mostra que o sistema vai além da análise.">
-            <JsonView data={{ actionPlan, evidences }} />
-          </Card>
-        </section>
-      )}
-    </div>
-  )
+                            <div className="ethics-note">
+                                ⚖️ O objetivo da plataforma é prevenção e cuidado. Os dados não devem ser utilizados para avaliação de desempenho individual.
+                            </div>
+
+                            <label>
+                                Complemento opcional
+                                <textarea
+                                    value={checkinForm.answer}
+                                    onChange={(e) => setCheckinForm((s) => ({ ...s, answer: e.target.value }))}
+                                    placeholder="Se quiser, descreva melhor como está se sentindo..."
+                                />
+                            </label>
+
+                            <button
+                                className="primary"
+                                disabled={!checkinForm.collaboratorId || loading}
+                            >
+                                Enviar check-in
+                            </button>
+                        </form>
+                    </Card>
+
+                    <Card title="Resultado do último check-in" subtitle="Feedback imediato para o colaborador.">
+                        <JsonView data={lastCheckin} />
+
+                        {lastRecommendation ? (
+                            <div className="recommendation-box">
+                                <strong>💡 Recomendação personalizada</strong>
+                                <p>{lastRecommendation}</p>
+                            </div>
+                        ) : (
+                            <div className="empty-state">
+                                Envie um check-in para visualizar uma recomendação personalizada.
+                            </div>
+                        )}
+                    </Card>
+                </section>
+            )}
+
+            {activeTab === 'analytics' && (
+                <section className="grid-2">
+                    <Card title="Analytics por colaborador" subtitle="Visão individual com histórico e consolidação.">
+                        <div className="stack">
+                            <label>
+                                Colaborador
+                                <select value={selectedCollaboratorId}
+                                        onChange={(e) => setSelectedCollaboratorId(e.target.value)}>
+                                    <option value="">Selecione</option>
+                                    {collaborators.map((collaborator) => (
+                                        <option key={collaborator.id} value={collaborator.id}>
+                                            {collaborator.id} • {collaborator.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+                            <button className="primary" onClick={loadCollaboratorData}
+                                    disabled={!selectedCollaboratorId || loading}>
+                                Carregar analytics
+                            </button>
+                        </div>
+
+                        <div className="stats-grid inner">
+                            <Metric label="Colaborador" value={selectedCollaborator?.name}/>
+                            <Metric label="Setor" value={collaboratorAnalytics?.sector}/>
+                            <Metric
+                                label="Risco"
+                                value={
+                                    collaboratorAnalytics?.avgRiskScore != null
+                                        ? `${(Number(collaboratorAnalytics.avgRiskScore) * 100).toFixed(0)}%`
+                                        : '—'
+                                }
+                                trend={
+                                    collaboratorAnalytics?.avgRiskScore != null
+                                        ? `nível ${getRiskLabel(Number(collaboratorAnalytics.avgRiskScore))}`
+                                        : undefined
+                                }
+                            />
+                            <Metric label="Total check-ins"
+                                    value={collaboratorAnalytics?.totalCheckIns ?? collaboratorAnalytics?.totalCheckins}/>
+                        </div>
+
+                        <JsonView data={collaboratorAnalytics}/>
+                    </Card>
+
+                    <Card title="Histórico do colaborador" subtitle="Linha do tempo útil para apresentação.">
+                        {Array.isArray(history) && history.length > 0 ? (
+                            <div className="history-list">
+                                {history.map((item, index) => (
+                                    <article key={index} className="history-item">
+                                        <div className="history-top">
+                                            <strong>{item.question || 'Pergunta não informada'}</strong>
+                                            <span className="pill">{item.riskLevel || 'Sem nível'}</span>
+                                        </div>
+                                        <p>{item.answer}</p>
+                                        <small>Fator
+                                            dominante: {RISK_FACTOR_LABELS[item.dominantRiskFactor] || item.dominantRiskFactor || 'N/A'}</small>
+                                    </article>
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="empty-state">Carregue os analytics do colaborador para exibir o
+                                histórico.</div>
+                        )}
+                    </Card>
+                </section>
+            )}
+
+            {activeTab === 'nr1' && (
+                <section className="grid-2">
+                    <Card title="Painel NR-1 por setor"
+                          subtitle="Conecta risco psicossocial à visão executiva e de compliance.">
+                        <div className="stack">
+                            <label>
+                                Setor
+                                <select value={selectedSectorId} onChange={(e) => setSelectedSectorId(e.target.value)}>
+                                    <option value="">Selecione</option>
+                                    {sectors.map((sector) => (
+                                        <option key={sector.id} value={sector.id}>
+                                            {sector.id} • {sector.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+
+                            <div className="button-row">
+                                <button className="primary" onClick={loadSectorData}
+                                        disabled={!selectedSectorId || loading}>
+                                    Carregar dashboard
+                                </button>
+                                <button className="secondary" onClick={generateActionPlan}
+                                        disabled={!selectedSectorId || loading}>
+                                    Gerar plano de ação
+                                </button>
+                            </div>
+
+                            <div className="button-row">
+                                <input value={riskFactor} onChange={(e) => setRiskFactor(e.target.value)}
+                                       placeholder="sobrecarga"/>
+                                <button className="secondary" onClick={loadEvidences}
+                                        disabled={!selectedSectorId || loading}>
+                                    Buscar evidências
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="stats-grid inner">
+                            <Metric label="Setor"
+                                    value={selectedSector?.name || dashboard?.sector || dashboard?.sectorName}/>
+                            <Metric label="Risco médio" value={sectorAnalytics?.avgRiskScore}/>
+                            <Metric label="Check-ins" value={sectorAnalytics?.totalCheckIns}/>
+                            <Metric label="Alta criticidade" value={sectorAnalytics?.highRiskCount}/>
+                        </div>
+                    </Card>
+
+                    <Card title="Dashboard NR-1" subtitle="Visão consolidada para gestão e auditoria.">
+                        <JsonView data={dashboard}/>
+                    </Card>
+
+                    <Card title="Inventário preliminar" subtitle="Base para gestão de riscos ocupacionais.">
+                        <JsonView data={inventory}/>
+                    </Card>
+
+                    <Card title="Plano de ação e evidências" subtitle="Mostra que o sistema vai além da análise.">
+                        <JsonView data={{actionPlan, evidences}}/>
+                    </Card>
+                </section>
+            )}
+        </div>
+    )
 }
