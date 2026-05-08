@@ -7,6 +7,7 @@ import {getJson, postJson} from './api'
 import NR1Dashboard from './components/nr1/NR1Dashboard'
 import NR1Inventory from './components/nr1/NR1Inventory'
 import NR1ActionPlan from './components/nr1/NR1ActionPlan'
+import LandingPage from './LandingPage'
 
 const COLORS = ['#2563eb', '#7c3aed', '#dc2626', '#ea580c', '#059669', '#0f172a']
 
@@ -358,6 +359,7 @@ function CollaboratorsGrid({collaborators}) {
 }
 
 export default function App() {
+    const [isLoggedIn, setIsLoggedIn] = useState(false)
     const [activeTab, setActiveTab] = useState('dashboard')
     const [activeCadastroTab, setActiveCadastroTab] = useState('setores')
     const [loading, setLoading] = useState(false)
@@ -605,6 +607,10 @@ export default function App() {
             allCheckins.reduce((acc, item) => acc + Number(item.riskScore || 0), 0) / allCheckins.length
         ).toFixed(2)
     }, [allCheckins])
+
+    if (!isLoggedIn) {
+        return <LandingPage onLogin={() => setIsLoggedIn(true)} />
+    }
 
     return (
         <div className={`page theme-${theme}`}>
