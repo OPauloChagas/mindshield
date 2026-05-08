@@ -4,6 +4,9 @@ import {
     PieChart, Pie, Cell, LineChart, Line, Legend
 } from 'recharts'
 import {getJson, postJson} from './api'
+import NR1Dashboard from './components/nr1/NR1Dashboard'
+import NR1Inventory from './components/nr1/NR1Inventory'
+import NR1ActionPlan from './components/nr1/NR1ActionPlan'
 
 const COLORS = ['#2563eb', '#7c3aed', '#dc2626', '#ea580c', '#059669', '#0f172a']
 
@@ -877,15 +880,15 @@ export default function App() {
                     </Card>
 
                     <Card title="Dashboard NR-1" subtitle="Visão consolidada para gestão e auditoria.">
-                        <JsonView data={dashboard}/>
+                        <NR1Dashboard dashboard={dashboard}/>
                     </Card>
 
                     <Card title="Inventário preliminar" subtitle="Base para gestão de riscos ocupacionais.">
-                        <JsonView data={inventory}/>
+                        <NR1Inventory inventory={inventory}/>
                     </Card>
 
                     <Card title="Plano de ação e evidências" subtitle="Mostra que o sistema vai além da análise.">
-                        <JsonView data={{actionPlan, evidences}}/>
+                        <NR1ActionPlan actionPlan={actionPlan} evidences={evidences}/>
                     </Card>
                 </section>
             )}
