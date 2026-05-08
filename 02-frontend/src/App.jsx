@@ -256,6 +256,79 @@ function SectorsGrid({sectors, collaborators}) {
     )
 }
 
+function CollaboratorAnalyticsCard({analytics}) {
+    if (!analytics) return null
+
+    const score = Number(analytics.avgRiskScore || 0)
+    const scorePct = (score * 100).toFixed(0)
+    const level = getRiskLabel(score)
+
+    const riskColor = score >= 0.8 ? '#dc2626' : score >= 0.55 ? '#ea580c' : score >= 0.25 ? '#d97706' : '#059669'
+    const riskBg    = score >= 0.8 ? '#fee2e2' : score >= 0.55 ? '#ffedd5' : score >= 0.25 ? '#fef9c3' : '#dcfce7'
+    const riskText  = score >= 0.8 ? '#991b1b' : score >= 0.55 ? '#9a3412' : score >= 0.25 ? '#854d0e' : '#166534'
+
+    const signals  = Array.isArray(analytics.topSignals) ? analytics.topSignals : []
+    const maxCount = signals.length ? Math.max(...signals.map(s => s.count)) : 1
+
+    const lastDate = analytics.lastCheckInAt
+        ? new Date(analytics.lastCheckInAt).toLocaleDateString('pt-BR', {day: '2-digit', month: 'short', year: 'numeric'})
+        : null
+
+    const initials = analytics.name
+        ? analytics.name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase()
+        : '?'
+
+    return (
+        <div className="analytics-card">
+            <div className="analytics-profile">
+                <div className="analytics-avatar">{initials}</div>
+                <div className="analytics-profile-info">
+                    <strong>{analytics.name}</strong>
+                    <span>{analytics.role}</span>
+                    <div className="analytics-profile-meta">
+                        <span className="sector-badge">{analytics.sector}</span>
+                        {lastDate && <span className="analytics-last-checkin">Último check-in: {lastDate}</span>}
+                    </div>
+                </div>
+            </div>
+
+            <div className="analytics-metrics">
+                <div className="analytics-metric-item">
+                    <strong>{analytics.totalCheckIns ?? analytics.totalCheckins ?? 0}</strong>
+                    <span>Check-ins</span>
+                </div>
+                <div className="analytics-metric-item">
+                    <strong style={{color: riskColor}}>{scorePct}%</strong>
+                    <span>Risco médio</span>
+                    <small style={{background: riskBg, color: riskText, padding: '2px 8px', borderRadius: 999, fontSize: '0.72rem', fontWeight: 700, display: 'inline-block', marginTop: 4}}>{level}</small>
+                </div>
+                <div className="analytics-metric-item analytics-metric-bar">
+                    <span className="analytics-bar-label">Índice de risco</span>
+                    <div className="analytics-risk-bar-wrap">
+                        <div className="analytics-risk-bar-fill" style={{width: `${scorePct}%`, background: riskColor}}></div>
+                    </div>
+                    <span className="analytics-bar-pct">{scorePct}%</span>
+                </div>
+            </div>
+
+            {signals.length > 0 && (
+                <div className="analytics-signals">
+                    <span className="analytics-signals-label">Principais fatores de risco</span>
+                    {signals.map((s, i) => (
+                        <div key={i} className="analytics-signal-row">
+                            <span className="analytics-signal-name">{RISK_FACTOR_LABELS[s.riskFactor] || s.riskFactor}</span>
+                            <div className="analytics-signal-bar-wrap">
+                                <div className="analytics-signal-bar-fill" style={{width: `${(s.count / maxCount) * 100}%`}}></div>
+                            </div>
+                            <span className="analytics-signal-count">{s.count}</span>
+                        </div>
+                    ))}
+                </div>
+            )}
+        </div>
+    )
+}
+
 function CollaboratorsGrid({collaborators}) {
     if (!collaborators.length) return <div className="empty-state">Nenhum colaborador cadastrado.</div>
     return (
@@ -837,28 +910,16 @@ export default function App() {
                             </button>
                         </div>
 
-                        <div className="stats-grid inner">
-                            <Metric label="Colaborador" value={selectedCollaborator?.name}/>
-                            <Metric label="Setor" value={collaboratorAnalytics?.sector}/>
-                            <Metric
-                                label="Risco"
-                                value={
-                                    collaboratorAnalytics?.avgRiskScore != null
-                                        ? `${(Number(collaboratorAnalytics.avgRiskScore) * 100).toFixed(0)}%`
-                                        : '—'
-                                }
-                                trend={
-                                    collaboratorAnalytics?.avgRiskScore != null
-                                        ? `nível ${getRiskLabel(Number(collaboratorAnalytics.avgRiskScore))}`
-                                        : undefined
-                                }
-                            />
-                            <Metric label="Total check-ins" value={collaboratorAnalytics?.totalCheckIns ?? collaboratorAnalytics?.totalCheckins}/>
-                        </div>
-
-                        {collaboratorAnalytics && (
-                            <pre className="json-view">{JSON.stringify(collaboratorAnalytics, null, 2)}</pre>
-                        )}
+                        {collaboratorAnalytics
+                            ? <CollaboratorAnalyticsCard analytics={collaboratorAnalytics}/>
+                            : selectedCollaborator && (
+                                <div className="analytics-empty-state">
+                                    <div className="analytics-avatar" style={{margin: '0 auto 10px'}}>{selectedCollaborator.name.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase()}</div>
+                                    <strong>{selectedCollaborator.name}</strong>
+                                    <span>Clique em "Carregar analytics" para ver os dados</span>
+                                </div>
+                            )
+                        }
                     </Card>
 
                     <Card title="Histórico do colaborador" subtitle="Linha do tempo útil para apresentação.">

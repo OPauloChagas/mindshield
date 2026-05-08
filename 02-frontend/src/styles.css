@@ -608,6 +608,68 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .theme-dark .data-grid tbody tr:hover { background: rgba(37,99,235,0.12); }
 .theme-dark .sector-badge { background: rgba(30,58,138,0.2); border: 1px solid #3b82f6; color: #93c5fd; }
 
+/* ── Collaborator Analytics Card ─────────────────────────── */
+.analytics-card { display: grid; gap: 12px; margin-top: 12px; }
+.analytics-profile {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px; background: #f8fafc; border-radius: 16px; border: 1px solid #e2e8f0;
+}
+.analytics-avatar {
+  width: 46px; height: 46px; border-radius: 50%;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: 700; font-size: 0.9rem; flex-shrink: 0;
+}
+.analytics-profile-info { display: grid; gap: 4px; }
+.analytics-profile-info strong { font-size: 0.95rem; color: #0f172a; }
+.analytics-profile-info > span { font-size: 0.78rem; color: #64748b; }
+.analytics-profile-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.analytics-last-checkin { font-size: 0.68rem; color: #94a3b8; }
+.analytics-metrics {
+  display: grid; grid-template-columns: auto auto 1fr; gap: 16px; align-items: center;
+  padding: 14px; background: #f8fafc; border-radius: 16px; border: 1px solid #e2e8f0;
+}
+.analytics-metric-item { display: grid; gap: 3px; text-align: center; }
+.analytics-metric-item strong { font-size: 1.5rem; font-weight: 800; color: #0f172a; line-height: 1; }
+.analytics-metric-item span { font-size: 0.7rem; color: #64748b; }
+.analytics-metric-bar { text-align: left; }
+.analytics-bar-label { font-size: 0.72rem; font-weight: 600; color: #64748b; margin-bottom: 6px; display: block; }
+.analytics-bar-pct { font-size: 0.72rem; font-weight: 700; color: #475569; margin-top: 4px; display: block; text-align: right; }
+.analytics-risk-bar-wrap { background: #e2e8f0; border-radius: 999px; height: 10px; overflow: hidden; }
+.analytics-risk-bar-fill { height: 100%; border-radius: 999px; transition: width 0.6s ease; }
+.analytics-signals {
+  display: grid; gap: 10px;
+  padding: 14px; background: #f8fafc; border-radius: 16px; border: 1px solid #e2e8f0;
+}
+.analytics-signals-label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: #64748b; }
+.analytics-signal-row { display: flex; align-items: center; gap: 10px; }
+.analytics-signal-name { font-size: 0.82rem; color: #334155; min-width: 160px; }
+.analytics-signal-bar-wrap { flex: 1; background: #e2e8f0; border-radius: 999px; height: 8px; overflow: hidden; }
+.analytics-signal-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2563eb, #7c3aed); transition: width 0.6s ease; }
+.analytics-signal-count { font-size: 0.78rem; font-weight: 700; color: #475569; min-width: 20px; text-align: right; }
+.analytics-empty-state {
+  margin-top: 12px; padding: 24px; border: 1px dashed #cbd5e1; border-radius: 18px;
+  background: #f8fafc; text-align: center; display: grid; gap: 6px; color: #64748b;
+}
+.analytics-empty-state strong { font-size: 0.95rem; color: #0f172a; }
+.analytics-empty-state span { font-size: 0.82rem; }
+.theme-dark .analytics-profile,
+.theme-dark .analytics-metrics,
+.theme-dark .analytics-signals { background: rgba(15,23,42,0.75); border-color: #334155; }
+.theme-dark .analytics-profile-info strong,
+.theme-dark .analytics-metric-item strong { color: #e2e8f0; }
+.theme-dark .analytics-profile-info > span,
+.theme-dark .analytics-metric-item span,
+.theme-dark .analytics-last-checkin,
+.theme-dark .analytics-signal-name,
+.theme-dark .analytics-signal-count,
+.theme-dark .analytics-bar-label,
+.theme-dark .analytics-bar-pct { color: #94a3b8; }
+.theme-dark .analytics-risk-bar-wrap,
+.theme-dark .analytics-signal-bar-wrap { background: #1e293b; }
+.theme-dark .analytics-empty-state { background: rgba(15,23,42,0.5); border-color: #334155; }
+.theme-dark .analytics-empty-state strong { color: #e2e8f0; }
+
 /* ── Responsive: new components ─────────────────────────── */
 @media (max-width: 768px) {
   .topnav-label { display: none; }
