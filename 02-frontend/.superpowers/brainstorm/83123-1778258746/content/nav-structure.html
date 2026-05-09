@@ -1,0 +1,219 @@
+<h2>Estrutura de navegação — app completo</h2>
+<p class="subtitle">Dashboard, Cadastros, Check-ins, Analytics e NR-1 num menu estruturado. Qual formato?</p>
+
+<div class="options">
+
+  <!-- OPTION A: Sidebar -->
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Sidebar fixa + Hero no topo</h3>
+      <p>Painel lateral esquerdo com logo, navegação e indicador de status. Hero compacto no topo do conteúdo principal. Layout clássico de SaaS executivo.</p>
+      <div class="mockup" style="margin-top:12px">
+        <div class="mockup-header">Preview</div>
+        <div class="mockup-body" style="padding:0;overflow:hidden;border-radius:0 0 8px 8px">
+          <div style="display:grid;grid-template-columns:200px 1fr;min-height:260px;font-size:0.78rem">
+            <!-- sidebar -->
+            <div style="background:#0f172a;color:#e2e8f0;padding:16px;display:flex;flex-direction:column;gap:4px">
+              <div style="color:#93c5fd;font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.1)">
+                🛡️ MindShield
+              </div>
+              <div style="background:rgba(255,255,255,0.12);padding:8px 10px;border-radius:8px;font-weight:700;color:#fff;display:flex;align-items:center;gap:6px"><span>📊</span> Dashboard</div>
+              <div style="padding:8px 10px;border-radius:8px;display:flex;align-items:center;gap:6px;color:#94a3b8"><span>🗂️</span> Cadastros</div>
+              <div style="padding:8px 10px;border-radius:8px;display:flex;align-items:center;gap:6px;color:#94a3b8"><span>💬</span> Check-ins</div>
+              <div style="padding:8px 10px;border-radius:8px;display:flex;align-items:center;gap:6px;color:#94a3b8"><span>📈</span> Analytics</div>
+              <div style="padding:8px 10px;border-radius:8px;display:flex;align-items:center;gap:6px;color:#94a3b8"><span>⚖️</span> NR-1</div>
+              <div style="margin-top:auto;padding-top:12px;border-top:1px solid rgba(255,255,255,0.1)">
+                <div style="display:flex;align-items:center;gap:6px;font-size:0.7rem">
+                  <div style="width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e"></div>
+                  <span style="color:#86efac">Sistema ativo</span>
+                </div>
+              </div>
+            </div>
+            <!-- main content -->
+            <div style="background:#f8fafc;padding:16px;display:flex;flex-direction:column;gap:12px">
+              <!-- mini hero -->
+              <div style="background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;border-radius:12px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center">
+                <div>
+                  <div style="font-size:0.65rem;color:#93c5fd;text-transform:uppercase;letter-spacing:0.08em;font-weight:700">Gestão de Risco Psicossocial · NR-1</div>
+                  <div style="font-size:1.1rem;font-weight:700;margin-top:4px">Dashboard Executivo</div>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center">
+                  <div style="background:rgba(255,255,255,0.1);padding:5px 10px;border-radius:8px;font-size:0.72rem">☀️ Claro</div>
+                  <div style="background:#fff;color:#0f172a;padding:5px 10px;border-radius:8px;font-size:0.72rem;font-weight:700">Atualizar</div>
+                </div>
+              </div>
+              <!-- stats -->
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+                <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px">
+                  <div style="font-size:0.65rem;color:#64748b">Risco médio</div>
+                  <div style="font-size:1.2rem;font-weight:700">32%</div>
+                </div>
+                <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px">
+                  <div style="font-size:0.65rem;color:#64748b">Check-ins</div>
+                  <div style="font-size:1.2rem;font-weight:700">87</div>
+                </div>
+                <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px">
+                  <div style="font-size:0.65rem;color:#64748b">Alto risco</div>
+                  <div style="font-size:1.2rem;font-weight:700;color:#dc2626">12</div>
+                </div>
+                <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px">
+                  <div style="font-size:0.65rem;color:#64748b">Setores</div>
+                  <div style="font-size:1.2rem;font-weight:700">5</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pros-cons" style="margin-top:10px">
+        <div class="pros"><h4>Prós</h4><ul><li>Padrão de SaaS enterprise</li><li>Nav sempre visível</li><li>Escala bem com mais seções</li></ul></div>
+        <div class="cons"><h4>Contras</h4><ul><li>Sidebar ocupa espaço horizontal</li><li>Requer layout reestruturado</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPTION B: Top navbar -->
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Top navbar + Hero renovado</h3>
+      <p>Barra de navegação horizontal fixa no topo com logo e itens. Hero principal visível só na primeira tela — rola para fora. Mais parecido com portal/dashboard.</p>
+      <div class="mockup" style="margin-top:12px">
+        <div class="mockup-header">Preview</div>
+        <div class="mockup-body" style="padding:0;overflow:hidden;border-radius:0 0 8px 8px;font-size:0.78rem">
+          <!-- topbar -->
+          <div style="background:#0f172a;color:#e2e8f0;padding:10px 20px;display:flex;align-items:center;justify-content:space-between">
+            <div style="display:flex;align-items:center;gap:20px">
+              <span style="color:#93c5fd;font-weight:700;font-size:0.85rem">🛡️ MindShield</span>
+              <div style="display:flex;gap:4px">
+                <span style="background:rgba(255,255,255,0.15);padding:5px 10px;border-radius:6px;font-weight:700;color:#fff;font-size:0.72rem">Dashboard</span>
+                <span style="padding:5px 10px;border-radius:6px;color:#94a3b8;font-size:0.72rem">Cadastros</span>
+                <span style="padding:5px 10px;border-radius:6px;color:#94a3b8;font-size:0.72rem">Check-ins</span>
+                <span style="padding:5px 10px;border-radius:6px;color:#94a3b8;font-size:0.72rem">Analytics</span>
+                <span style="padding:5px 10px;border-radius:6px;color:#94a3b8;font-size:0.72rem">NR-1</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <div style="width:7px;height:7px;border-radius:50%;background:#22c55e"></div>
+              <span style="font-size:0.7rem;color:#86efac">Ativo</span>
+            </div>
+          </div>
+          <!-- hero -->
+          <div style="background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 60%,#312e81 100%);color:#fff;padding:24px 20px;display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-size:0.65rem;color:#93c5fd;text-transform:uppercase;letter-spacing:0.1em;font-weight:700;background:rgba(147,197,253,0.15);display:inline-block;padding:3px 8px;border-radius:4px;margin-bottom:8px">Startup One · NR-1 Compliance</div>
+              <div style="font-size:1.3rem;font-weight:800;line-height:1.2;margin-bottom:6px">Gestão inteligente de<br/>risco psicossocial</div>
+              <div style="font-size:0.75rem;color:#cbd5f5;margin-bottom:10px">Transforme percepções em indicadores acionáveis</div>
+              <div style="display:flex;gap:6px">
+                <span style="background:rgba(255,255,255,0.1);padding:4px 8px;border-radius:6px;font-size:0.65rem">✔ IA explicável</span>
+                <span style="background:rgba(255,255,255,0.1);padding:4px 8px;border-radius:6px;font-size:0.65rem">✔ Monitoramento contínuo</span>
+                <span style="background:rgba(255,255,255,0.1);padding:4px 8px;border-radius:6px;font-size:0.65rem">✔ NR-1</span>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:180px">
+              <div style="background:rgba(255,255,255,0.1);border-radius:10px;padding:10px;text-align:center">
+                <div style="font-size:1.3rem;font-weight:800">32%</div>
+                <div style="font-size:0.62rem;color:#93c5fd">Risco médio</div>
+              </div>
+              <div style="background:rgba(255,255,255,0.1);border-radius:10px;padding:10px;text-align:center">
+                <div style="font-size:1.3rem;font-weight:800">87</div>
+                <div style="font-size:0.62rem;color:#93c5fd">Check-ins</div>
+              </div>
+              <div style="background:rgba(220,38,38,0.3);border-radius:10px;padding:10px;text-align:center;border:1px solid rgba(220,38,38,0.5)">
+                <div style="font-size:1.3rem;font-weight:800">12</div>
+                <div style="font-size:0.62rem;color:#fca5a5">Alto risco</div>
+              </div>
+              <div style="background:rgba(255,255,255,0.1);border-radius:10px;padding:10px;text-align:center">
+                <div style="font-size:1.3rem;font-weight:800">5</div>
+                <div style="font-size:0.62rem;color:#93c5fd">Setores</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pros-cons" style="margin-top:10px">
+        <div class="pros"><h4>Prós</h4><ul><li>Hero impactante na primeira tela</li><li>Métricas no hero substituem stats-grid</li><li>Menor mudança estrutural</li></ul></div>
+        <div class="cons"><h4>Contras</h4><ul><li>Nav aperta em telas pequenas</li><li>Hero some ao rolar</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPTION C: Sidebar colapsável + hero header -->
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Sidebar colapsável + header fixo</h3>
+      <p>Sidebar que colapsa para ícones em telas pequenas. Header fixo com nome da tela atual + status + tema. Hero vira identidade da marca — banner fixo acima do header.</p>
+      <div class="mockup" style="margin-top:12px">
+        <div class="mockup-header">Preview — desktop expandido / mobile colapsado</div>
+        <div class="mockup-body" style="padding:0;font-size:0.78rem">
+          <div style="display:grid;grid-template-columns:220px 1fr;min-height:240px">
+            <!-- sidebar expandida -->
+            <div style="background:#0f172a;color:#e2e8f0;display:flex;flex-direction:column">
+              <!-- brand hero strip -->
+              <div style="background:linear-gradient(135deg,#1e3a8a,#312e81);padding:16px;text-align:center">
+                <div style="font-size:1rem;font-weight:800;color:#fff">🛡️ MindShield</div>
+                <div style="font-size:0.6rem;color:#93c5fd;margin-top:2px">NR-1 · Risco Psicossocial</div>
+              </div>
+              <!-- nav items -->
+              <div style="padding:12px 8px;flex:1;display:flex;flex-direction:column;gap:2px">
+                <div style="background:rgba(255,255,255,0.12);padding:9px 12px;border-radius:8px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px"><span>📊</span><span>Dashboard</span></div>
+                <div style="padding:9px 12px;border-radius:8px;display:flex;align-items:center;gap:8px;color:#94a3b8">
+                  <span>🗂️</span>
+                  <span>Cadastros</span>
+                  <span style="margin-left:auto;background:#334155;padding:2px 6px;border-radius:999px;font-size:0.65rem">33</span>
+                </div>
+                <div style="padding:9px 12px;border-radius:8px;display:flex;align-items:center;gap:8px;color:#94a3b8"><span>💬</span><span>Check-ins</span></div>
+                <div style="padding:9px 12px;border-radius:8px;display:flex;align-items:center;gap:8px;color:#94a3b8"><span>📈</span><span>Analytics</span></div>
+                <div style="padding:9px 12px;border-radius:8px;display:flex;align-items:center;gap:8px;color:#94a3b8"><span>⚖️</span><span>NR-1</span></div>
+              </div>
+              <!-- footer -->
+              <div style="padding:10px 12px;border-top:1px solid rgba(255,255,255,0.08);font-size:0.7rem;display:flex;align-items:center;gap:6px">
+                <div style="width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e"></div>
+                <span style="color:#86efac">Sistema ativo</span>
+                <span style="margin-left:auto;cursor:pointer;color:#475569">☀️/🌙</span>
+              </div>
+            </div>
+            <!-- main -->
+            <div style="background:#f8fafc">
+              <!-- fixed header -->
+              <div style="background:#fff;border-bottom:1px solid #e2e8f0;padding:12px 20px;display:flex;align-items:center;justify-content:space-between">
+                <div>
+                  <div style="font-size:0.62rem;color:#64748b;text-transform:uppercase;letter-spacing:0.06em">Visão geral</div>
+                  <div style="font-size:0.95rem;font-weight:700;color:#0f172a">Dashboard</div>
+                </div>
+                <button style="background:#0f172a;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:0.72rem;font-weight:700;cursor:pointer">Atualizar dados</button>
+              </div>
+              <!-- stats -->
+              <div style="padding:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+                <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px">
+                  <div style="font-size:0.62rem;color:#64748b">Risco médio</div>
+                  <div style="font-size:1.2rem;font-weight:700">32%</div>
+                  <div style="font-size:0.6rem;color:#64748b">nível Médio</div>
+                </div>
+                <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px">
+                  <div style="font-size:0.62rem;color:#64748b">Check-ins</div>
+                  <div style="font-size:1.2rem;font-weight:700">87</div>
+                </div>
+                <div style="background:#fff;border:1px solid #fee2e2;border-radius:10px;padding:10px">
+                  <div style="font-size:0.62rem;color:#991b1b">Alto risco</div>
+                  <div style="font-size:1.2rem;font-weight:700;color:#dc2626">12</div>
+                </div>
+                <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px">
+                  <div style="font-size:0.62rem;color:#64748b">Setores</div>
+                  <div style="font-size:1.2rem;font-weight:700">5</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pros-cons" style="margin-top:10px">
+        <div class="pros"><h4>Prós</h4><ul><li>Mais profissional e escalável</li><li>Marca visível na sidebar</li><li>Colapsa para ícones no mobile</li><li>Header contextual por tela</li></ul></div>
+        <div class="cons"><h4>Contras</h4><ul><li>Maior refatoração de layout</li><li>Hero original desaparece</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+</div>
