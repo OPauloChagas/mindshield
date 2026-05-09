@@ -1,0 +1,116 @@
+<h2>Layout da aba Cadastros</h2>
+<p class="subtitle">Como organizar Setores e Colaboradores dentro da mesma aba?</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Sub-tabs + Grade lateral</h3>
+      <p>Duas sub-abas no topo (Setores / Colaboradores). Ao selecionar, formulário de cadastro à esquerda e grid de dados à direita — side by side.</p>
+      <div class="mockup" style="margin-top:12px">
+        <div class="mockup-header">Preview</div>
+        <div class="mockup-body" style="padding:12px;font-size:0.8rem">
+          <div style="display:flex;gap:8px;margin-bottom:12px">
+            <div style="background:#0f172a;color:#fff;padding:6px 14px;border-radius:8px;font-weight:700">Setores</div>
+            <div style="background:#e2e8f0;color:#334155;padding:6px 14px;border-radius:8px;font-weight:700">Colaboradores</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:12px">
+            <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px">
+              <div style="font-weight:700;margin-bottom:8px">Cadastrar Setor</div>
+              <div style="background:#f1f5f9;height:28px;border-radius:6px;margin-bottom:6px"></div>
+              <div style="background:#0f172a;color:#fff;padding:6px 10px;border-radius:6px;font-size:0.75rem;text-align:center">Salvar setor</div>
+            </div>
+            <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px">
+              <div style="font-weight:700;margin-bottom:8px">Setores cadastrados <span style="background:#dbeafe;color:#1d4ed8;padding:2px 8px;border-radius:999px;font-size:0.75rem">5</span></div>
+              <table style="width:100%;font-size:0.75rem;border-collapse:collapse">
+                <thead><tr style="background:#f8fafc"><th style="text-align:left;padding:4px 6px">#</th><th style="text-align:left;padding:4px 6px">Nome</th><th style="text-align:left;padding:4px 6px">Membros</th></tr></thead>
+                <tbody>
+                  <tr style="border-top:1px solid #e2e8f0"><td style="padding:4px 6px">1</td><td style="padding:4px 6px"><strong>Financeiro</strong></td><td style="padding:4px 6px">6</td></tr>
+                  <tr style="border-top:1px solid #e2e8f0;background:#f8fafc"><td style="padding:4px 6px">2</td><td style="padding:4px 6px"><strong>Tecnologia</strong></td><td style="padding:4px 6px">5</td></tr>
+                  <tr style="border-top:1px solid #e2e8f0"><td style="padding:4px 6px">3</td><td style="padding:4px 6px"><strong>Comercial</strong></td><td style="padding:4px 6px">6</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pros-cons" style="margin-top:10px">
+        <div class="pros"><h4>Prós</h4><ul><li>Formulário + dados visíveis ao mesmo tempo</li><li>Padrão SaaS consolidado</li></ul></div>
+        <div class="cons"><h4>Contras</h4><ul><li>Mais apertado em telas menores</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Sub-tabs + Full-width table</h3>
+      <p>Formulário compacto no topo (colapsável). Tabela full-width abaixo com busca e paginação. Mais espaço para os dados.</p>
+      <div class="mockup" style="margin-top:12px">
+        <div class="mockup-header">Preview</div>
+        <div class="mockup-body" style="padding:12px;font-size:0.8rem">
+          <div style="display:flex;gap:8px;margin-bottom:12px">
+            <div style="background:#0f172a;color:#fff;padding:6px 14px;border-radius:8px;font-weight:700">Setores</div>
+            <div style="background:#e2e8f0;color:#334155;padding:6px 14px;border-radius:8px;font-weight:700">Colaboradores</div>
+          </div>
+          <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:10px;background:#f8fafc">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+              <span style="font-weight:700">+ Novo Setor</span>
+              <span style="font-size:0.75rem;color:#64748b">▲ ocultar</span>
+            </div>
+            <div style="display:flex;gap:8px">
+              <div style="background:#fff;border:1px solid #cbd5e1;height:28px;border-radius:6px;flex:1"></div>
+              <div style="background:#0f172a;color:#fff;padding:4px 12px;border-radius:6px;font-size:0.75rem;white-space:nowrap">Salvar</div>
+            </div>
+          </div>
+          <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px">
+            <div style="font-weight:700;margin-bottom:8px">Setores cadastrados <span style="background:#dbeafe;color:#1d4ed8;padding:2px 8px;border-radius:999px;font-size:0.75rem">5</span></div>
+            <table style="width:100%;font-size:0.75rem;border-collapse:collapse">
+              <thead><tr style="background:#f8fafc"><th style="text-align:left;padding:4px 6px">#</th><th style="text-align:left;padding:4px 6px">Nome</th><th style="text-align:left;padding:4px 6px">Membros</th><th style="text-align:left;padding:4px 6px">Criado em</th></tr></thead>
+              <tbody>
+                <tr style="border-top:1px solid #e2e8f0"><td style="padding:4px 6px">1</td><td style="padding:4px 6px"><strong>Financeiro</strong></td><td style="padding:4px 6px">6</td><td style="padding:4px 6px;color:#64748b">—</td></tr>
+                <tr style="border-top:1px solid #e2e8f0;background:#f8fafc"><td style="padding:4px 6px">2</td><td style="padding:4px 6px"><strong>Tecnologia</strong></td><td style="padding:4px 6px">5</td><td style="padding:4px 6px;color:#64748b">—</td></tr>
+                <tr style="border-top:1px solid #e2e8f0"><td style="padding:4px 6px">3</td><td style="padding:4px 6px"><strong>Comercial</strong></td><td style="padding:4px 6px">6</td><td style="padding:4px 6px;color:#64748b">—</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="pros-cons" style="margin-top:10px">
+        <div class="pros"><h4>Prós</h4><ul><li>Tabela espaçosa, melhor para 28 colaboradores</li><li>Formulário não compete com os dados</li></ul></div>
+        <div class="cons"><h4>Contras</h4><ul><li>Formulário menos visível (colapsado)</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Cards de acesso + Modal</h3>
+      <p>Tela inicial da aba com dois cards grandes (Setores / Colaboradores). Clica no card → abre modal com formulário e grid integrados.</p>
+      <div class="mockup" style="margin-top:12px">
+        <div class="mockup-header">Preview — tela inicial de Cadastros</div>
+        <div class="mockup-body" style="padding:12px;font-size:0.8rem">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div style="border:2px solid #2563eb;border-radius:16px;padding:20px;text-align:center;cursor:pointer;background:#eff6ff">
+              <div style="font-size:2rem;margin-bottom:8px">🏢</div>
+              <div style="font-weight:700;font-size:1rem;color:#1e40af">Setores</div>
+              <div style="color:#64748b;font-size:0.75rem;margin-top:4px">5 cadastrados</div>
+              <div style="margin-top:10px;background:#2563eb;color:#fff;padding:6px 14px;border-radius:8px;font-size:0.75rem">Ver / Cadastrar →</div>
+            </div>
+            <div style="border:2px solid #7c3aed;border-radius:16px;padding:20px;text-align:center;cursor:pointer;background:#f5f3ff">
+              <div style="font-size:2rem;margin-bottom:8px">👥</div>
+              <div style="font-weight:700;font-size:1rem;color:#5b21b6">Colaboradores</div>
+              <div style="color:#64748b;font-size:0.75rem;margin-top:4px">28 cadastrados</div>
+              <div style="margin-top:10px;background:#7c3aed;color:#fff;padding:6px 14px;border-radius:8px;font-size:0.75rem">Ver / Cadastrar →</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pros-cons" style="margin-top:10px">
+        <div class="pros"><h4>Prós</h4><ul><li>Mais impactante visualmente</li><li>Separação clara de responsabilidades</li></ul></div>
+        <div class="cons"><h4>Contras</h4><ul><li>2 cliques para chegar ao dado</li><li>Mais código (modal)</li></ul></div>
+      </div>
+    </div>
+  </div>
+</div>
